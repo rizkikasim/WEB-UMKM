@@ -27,6 +27,26 @@ export type Article = {
   body: string[]
 }
 
+export type ContentEntry = {
+  id: string
+  title: string
+  text: string
+  detail?: string
+  number?: string
+}
+
+export type FAQEntry = {
+  id: string
+  question: string
+  answer: string
+}
+
+export type BusinessFact = {
+  id: string
+  label: string
+  value: string
+}
+
 const photo = (id: string, width = 900) =>
   `https://images.unsplash.com/${id}?auto=format&fit=crop&w=${width}&q=85`
 
@@ -198,6 +218,49 @@ export const galleryImages = [
   { src: photo('photo-1547592180-85f173990554'), alt: 'Hidangan lokal tersaji di meja' },
 ]
 
+export const homeValues: ContentEntry[] = [
+  { id: 'pilihan-cermat', number: '01', title: 'Pilihan yang cermat', text: 'Katalog dirancang untuk mempertemukan benda berguna dengan cerita pembuatnya.' },
+  { id: 'harga-jelas', number: '02', title: 'Harga yang jelas', text: 'Setiap harga ditampilkan terbuka, sebelum produk masuk ke keranjang.' },
+  { id: 'percakapan-personal', number: '03', title: 'Percakapan personal', text: 'Tanyakan ukuran, stok, dan kebutuhan hadiah langsung melalui WhatsApp.' },
+  { id: 'karya-lokal', number: '04', title: 'Karya lokal', text: 'Ruang etalase ini berfokus pada produk lokal dan buatan tangan Indonesia.' },
+]
+
+export const orderSteps: ContentEntry[] = [
+  { id: 'pilih-produk', number: '01', title: 'Pilih produk', text: 'Jelajahi katalog dan baca informasi setiap produk.' },
+  { id: 'atur-pilihan', number: '02', title: 'Atur pilihan', text: 'Tambahkan barang ke keranjang, lalu sesuaikan jumlahnya.' },
+  { id: 'periksa-pesanan', number: '03', title: 'Periksa pesanan', text: 'Tinjau kembali daftar dan total sebelum melanjutkan.' },
+  { id: 'lanjut-whatsapp', number: '04', title: 'Lanjut ke WhatsApp', text: 'Kirim ringkasan pesanan untuk konfirmasi stok dan pengiriman.' },
+]
+
+export const faqItems: FAQEntry[] = [
+  { id: 'cek-stok', question: 'Bagaimana cara memastikan produk masih tersedia?', answer: 'Katalog ini menggunakan data contoh. Sebelum membayar, kirim nama produk melalui WhatsApp untuk konfirmasi stok dan detail terbaru.' },
+  { id: 'pesanan-khusus', question: 'Bisakah saya meminta ukuran atau susunan hadiah tertentu?', answer: 'Bisa ditanyakan melalui WhatsApp. Kami akan membicarakan pilihan, ketersediaan, dan estimasi waktu sebelum pesanan disepakati.' },
+  { id: 'pembayaran', question: 'Metode pembayaran apa yang tersedia?', answer: 'Metode pembayaran akan dikonfirmasi saat percakapan pemesanan. Jangan melakukan pembayaran sebelum menerima rincian resmi dari pemilik usaha.' },
+  { id: 'ongkir', question: 'Bagaimana cara menghitung ongkos kirim?', answer: 'Ongkos kirim bergantung pada tujuan dan ukuran paket. Sampaikan kota tujuan saat mengirim ringkasan pesanan.' },
+  { id: 'barang-bermasalah', question: 'Apa yang harus dilakukan jika barang diterima dalam kondisi bermasalah?', answer: 'Hubungi layanan usaha dengan foto kondisi paket dan produk sesegera mungkin. Kebijakan penggantian perlu dikonfirmasi sebelum transaksi.' },
+]
+
+export const services: ContentEntry[] = [
+  { id: 'custom', title: 'Pesanan khusus', text: 'Ceritakan kebutuhan ukuran, warna, atau pilihan produk. Kami akan membantu mengecek apa yang bisa disiapkan.', detail: 'Rincian produk, harga, dan waktu pengerjaan dikonfirmasi sebelum pesanan disetujui.' },
+  { id: 'delivery', title: 'Pengiriman', text: 'Pilih tujuan pengiriman saat menghubungi kami agar biaya dan estimasi dapat diperiksa terlebih dahulu.', detail: 'Layanan kurir dan jangkauan pengiriman mengikuti ketersediaan usaha.' },
+  { id: 'wholesale', title: 'Pesanan grosir', text: 'Untuk kebutuhan acara, toko, atau jumlah lebih banyak, sampaikan perkiraan kuantitas dan jadwal.', detail: 'Harga grosir dan stok perlu dikonfirmasi melalui percakapan.' },
+  { id: 'personal', title: 'Hadiah personal', text: 'Racik produk untuk momen khusus dengan pilihan yang disesuaikan kebutuhan penerima.', detail: 'Kartu ucapan dan kemasan dapat ditanyakan sesuai ketersediaan.' },
+]
+
+export const aboutValues: ContentEntry[] = [
+  { id: 'visi', number: '01', title: 'Visi', text: 'Menjadi ruang temu yang nyaman antara pembeli dan produk lokal Indonesia.' },
+  { id: 'misi', number: '02', title: 'Misi', text: 'Menyajikan informasi produk dengan jelas dan membuka jalur komunikasi yang personal.' },
+  { id: 'nilai', number: '03', title: 'Nilai', text: 'Kejujuran informasi, penghargaan terhadap proses, dan pengalaman belanja yang bersahaja.' },
+]
+
+export const businessFacts: BusinessFact[] = [
+  { id: 'pelanggan', label: 'Pelanggan', value: '[DATA NYATA]' },
+  { id: 'terjual', label: 'Produk terjual', value: '[DATA NYATA]' },
+  { id: 'mitra', label: 'Mitra lokal', value: '[DATA NYATA]' },
+  { id: 'tahun', label: 'Tahun berkarya', value: '[DATA NYATA]' },
+  { id: 'kepuasan', label: 'Kepuasan pelanggan', value: '[DATA NYATA]' },
+]
+
 export const categoryName = (id: string) =>
   categories.find((category) => category.id === id)?.name ?? id
 
@@ -208,5 +271,5 @@ export const formatCurrency = (value: number) =>
     maximumFractionDigits: 0,
   }).format(value)
 
-export const whatsappUrl = (message: string) =>
-  `https://wa.me/6280000000000?text=${encodeURIComponent(message)}`
+export const whatsappUrl = (message: string, phone = '6280000000000') =>
+  `https://wa.me/${phone.replace(/\D/g, '')}?text=${encodeURIComponent(message)}`

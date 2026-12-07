@@ -1,4 +1,5 @@
 import { useState, type ReactNode } from 'react'
+import { useCmsPage } from '../cms/useCms'
 import { whatsappUrl } from '../data'
 
 export function Photo({
@@ -54,10 +55,11 @@ export function WhatsAppLink({
   message?: string
   label?: string
 }) {
+  const site = useCmsPage('site')
   return (
     <a
       className={className}
-      href={whatsappUrl(message)}
+      href={whatsappUrl(message, site.whatsapp)}
       target="_blank"
       rel="noreferrer"
       aria-label={label}

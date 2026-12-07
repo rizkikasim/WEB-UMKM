@@ -13,16 +13,18 @@ import {
   Outlet,
   useLocation,
 } from 'react-router-dom'
-import { categories } from '../data'
+import { useCmsCollections, useCmsPage } from '../cms/useCms'
 import { useCart } from '../useCart'
+import { OrderDrawer } from './OrderDrawer'
 import { WhatsAppLink } from './shared'
 
 const currentYear = new Date().getFullYear()
 
 function AnnouncementBar() {
+  const site = useCmsPage('site')
   return (
     <div className="announcement">
-      <p>Gratis ongkir untuk area terpilih. Tanya ketentuannya lewat WhatsApp.</p>
+      <p>{site.announcement}</p>
       <WhatsAppLink className="announcement-link" label="Tanyakan promo melalui WhatsApp">
         Tanyakan promo
         <ArrowUpRight size={14} aria-hidden="true" />
@@ -43,7 +45,7 @@ const navLinks = [
 
 function Navbar() {
   const [open, setOpen] = useState(false)
-  const { count } = useCart()
+  const { count, openDrawer } = useCart()
 
   useEffect(() => {
     const onKeyDown = (event: KeyboardEvent) => {
@@ -85,10 +87,16 @@ function Navbar() {
             <Link className="icon-link search-link" to="/products" aria-label="Cari produk">
               <Search size={19} aria-hidden="true" />
             </Link>
-            <Link className="icon-link cart-link" to="/cart" aria-label={`Keranjang, ${count} item`}>
+            <button
+              className="icon-link cart-link"
+              type="button"
+              onClick={openDrawer}
+              aria-label={`Buka ringkasan pesanan, ${count} item`}
+              aria-haspopup="dialog"
+            >
               <ShoppingBag size={19} aria-hidden="true" />
               <span className="cart-count" aria-live="polite">{count}</span>
-            </Link>
+            </button>
             <WhatsAppLink className="button button-green nav-desktop-cta">
               Hubungi kami
             </WhatsAppLink>
@@ -110,6 +118,8 @@ function Navbar() {
 }
 
 function Footer() {
+  const site = useCmsPage('site')
+  const { categories } = useCmsCollections()
   return (
     <footer className="site-footer">
       <div className="footer-main">
@@ -117,7 +127,7 @@ function Footer() {
           <Link className="brand brand-light" to="/">
             <span className="brand-name">NUSANTARA <b>GOODS</b></span>
           </Link>
-          <p>Etalase produk lokal dan karya tangan Indonesia, dikurasi untuk keseharian.</p>
+          <p>{site.footerDescription}</p>
           <WhatsAppLink className="footer-contact-link">Percakapan melalui WhatsApp</WhatsAppLink>
         </div>
         <div className="footer-links">
@@ -139,11 +149,11 @@ function Footer() {
         </div>
         <div className="footer-contact">
           <h2>Kontak usaha</h2>
-          <p><span>Alamat</span><strong>[ALAMAT USAHA]</strong></p>
-          <p><span>Email</span><strong>[EMAIL USAHA]</strong></p>
-          <p><span>Jam layanan</span><strong>[JAM OPERASIONAL]</strong></p>
-          <p><span>WhatsApp</span><strong>Nomor placeholder</strong></p>
-          <p><span>Media sosial</span><strong>[TAUTAN SOSIAL USAHA]</strong></p>
+          <p><span>Alamat</span><strong>{site.address}</strong></p>
+          <p><span>Email</span><strong>{site.email}</strong></p>
+          <p><span>Jam layanan</span><strong>{site.hours}</strong></p>
+          <p><span>WhatsApp</span><strong>{site.whatsapp}</strong></p>
+          <p><span>Media sosial</span><strong>{site.social}</strong></p>
         </div>
       </div>
       <div className="footer-bottom">
@@ -190,6 +200,7 @@ export function SiteLayout() {
         <Outlet />
       </main>
       <Footer />
+      <OrderDrawer />
       <Toast />
       <ScrollToTop />
     </>

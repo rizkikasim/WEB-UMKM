@@ -5,7 +5,8 @@ import {
   useState,
   type ReactNode,
 } from 'react'
-import { products, type Product } from './data'
+import type { Product } from './data'
+import { useCmsCollections } from './cms/useCms'
 import { CartContext, type CartLine } from './cart-context'
 
 function readCart(): { lines: CartLine[]; error: boolean } {
@@ -18,8 +19,7 @@ function readCart(): { lines: CartLine[]; error: boolean } {
       (line): line is CartLine =>
         typeof line?.productId === 'string' &&
         Number.isInteger(line?.quantity) &&
-        line.quantity > 0 &&
-        products.some((product) => product.id === line.productId),
+        line.quantity > 0,
     )
     return { lines, error: lines.length !== parsed.length }
   } catch {
@@ -28,11 +28,16 @@ function readCart(): { lines: CartLine[]; error: boolean } {
 }
 
 export function CartProvider({ children }: { children: ReactNode }) {
+  const { products: catalogProducts } = useCmsCollections()
   const [initialCart] = useState(readCart)
   const [lines, setLines] = useState<CartLine[]>(initialCart.lines)
+  const [drawerOpen, setDrawerOpen] = useState(false)
   const [notice, setNotice] = useState<string | null>(
     initialCart.error ? 'Data keranjang tidak dapat dibaca. Keranjang baru telah disiapkan.' : null,
   )
+
+  const openDrawer = useCallback(() => setDrawerOpen(true), [])
+  const closeDrawer = useCallback(() => setDrawerOpen(false), [])
 
   useEffect(() => {
     try {
@@ -57,7 +62,8 @@ export function CartProvider({ children }: { children: ReactNode }) {
         : [...current, { productId: product.id, quantity }]
     })
     setNotice(`${product.name} ditambahkan ke keranjang.`)
-  }, [])
+    openDrawer()
+  }, [openDrawer])
 
   const updateQuantity = useCallback((productId: string, quantity: number) => {
     setLines((current) =>
@@ -77,10 +83,10 @@ export function CartProvider({ children }: { children: ReactNode }) {
   const items = useMemo(
     () =>
       lines.flatMap((line) => {
-        const product = products.find((entry) => entry.id === line.productId)
+        const product = catalogProducts.find((entry) => entry.id === line.productId)
         return product ? [{ product, quantity: line.quantity }] : []
       }),
-    [lines],
+    [lines, catalogProducts],
   )
   const count = items.reduce((total, item) => total + item.quantity, 0)
   const subtotal = items.reduce(
@@ -97,6 +103,9 @@ export function CartProvider({ children }: { children: ReactNode }) {
         items,
         notice,
         setNotice,
+        isDrawerOpen: drawerOpen,
+        openDrawer,
+        closeDrawer,
         add,
         updateQuantity,
         remove,

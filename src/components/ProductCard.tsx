@@ -1,11 +1,14 @@
 import { Plus } from 'lucide-react'
 import { Link } from 'react-router-dom'
-import { categoryName, formatCurrency, type Product } from '../data'
+import { useCmsCollections } from '../cms/useCms'
+import { formatCurrency, type Product } from '../data'
 import { useCart } from '../useCart'
 import { Photo } from './shared'
 
 export function ProductCard({ product }: { product: Product }) {
   const { add } = useCart()
+  const { categories } = useCmsCollections()
+  const category = categories.find((item) => item.id === product.category)?.name ?? product.category
   return (
     <article className="product-card">
       <Link to={`/products/${product.id}`} className="product-image-link" aria-label={`Detail ${product.name}`}>
@@ -13,7 +16,7 @@ export function ProductCard({ product }: { product: Product }) {
         {product.label && <span className="product-label">{product.label}</span>}
       </Link>
       <div className="product-meta">
-        <span>{categoryName(product.category)}</span>
+        <span>{category}</span>
         <span className="product-dot" aria-hidden="true">•</span>
         <span>Buatan lokal</span>
       </div>
@@ -23,7 +26,7 @@ export function ProductCard({ product }: { product: Product }) {
           className="add-icon"
           type="button"
           onClick={() => add(product)}
-          aria-label={`Tambahkan ${product.name} ke keranjang`}
+          aria-label={`Tambahkan ${product.name} ke pesanan`}
         >
           <Plus size={18} aria-hidden="true" />
         </button>
@@ -34,7 +37,7 @@ export function ProductCard({ product }: { product: Product }) {
         {product.previousPrice && <del>{formatCurrency(product.previousPrice)}</del>}
       </div>
       <button className="product-add" type="button" onClick={() => add(product)}>
-        Tambah ke keranjang
+        Tambah ke Pesanan
       </button>
     </article>
   )

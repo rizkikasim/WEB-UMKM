@@ -1,7 +1,14 @@
 import { BrowserRouter, Link, Route, Routes } from 'react-router-dom'
 import { CartProvider } from './CartContext'
+import { AdminAuthProvider } from './cms/AuthContext'
+import { CmsProvider } from './cms/CmsContext'
 import { SiteLayout } from './components/SiteLayout'
 import { HomePage } from './pages/HomePage'
+import {
+  AdminDashboard,
+  AdminLoginPage,
+  ProtectedAdmin,
+} from './pages/AdminPages'
 import {
   ProductDetailPage,
   ProductsPage,
@@ -34,6 +41,10 @@ function NotFoundPage() {
 function AppRoutes() {
   return (
     <Routes>
+      <Route path="admin/login" element={<AdminLoginPage />} />
+      <Route element={<ProtectedAdmin />}>
+        <Route path="admin" element={<AdminDashboard />} />
+      </Route>
       <Route element={<SiteLayout />}>
         <Route index element={<HomePage />} />
         <Route path="products" element={<ProductsPage />} />
@@ -54,9 +65,13 @@ function AppRoutes() {
 export default function App() {
   return (
     <BrowserRouter>
-      <CartProvider>
-        <AppRoutes />
-      </CartProvider>
+      <AdminAuthProvider>
+        <CmsProvider>
+          <CartProvider>
+            <AppRoutes />
+          </CartProvider>
+        </CmsProvider>
+      </AdminAuthProvider>
     </BrowserRouter>
   )
 }

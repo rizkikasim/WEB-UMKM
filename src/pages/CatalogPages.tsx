@@ -14,17 +14,16 @@ import {
   useParams,
   useSearchParams,
 } from 'react-router-dom'
+import { useCmsCollections, useCmsPage } from '../cms/useCms'
 import {
-  categories,
-  categoryName,
   formatCurrency,
-  products,
 } from '../data'
 import { useCart } from '../useCart'
 import { ProductCard } from '../components/ProductCard'
 import { PageIntro, Photo, SectionTitle, WhatsAppLink } from '../components/shared'
 
 function ProductFilters({
+  categories,
   category,
   setCategory,
   search,
@@ -32,6 +31,7 @@ function ProductFilters({
   sort,
   setSort,
 }: {
+  categories: Array<{ id: string; name: string }>
   category: string
   setCategory: (value: string) => void
   search: string
@@ -74,6 +74,8 @@ function ProductFilters({
 }
 
 export function ProductsPage() {
+  const content = useCmsPage('products')
+  const { categories, products } = useCmsCollections()
   const [searchParams, setSearchParams] = useSearchParams()
   const [search, setSearch] = useState(searchParams.get('search') ?? '')
   const [sort, setSort] = useState('popular')
@@ -84,7 +86,7 @@ export function ProductsPage() {
       .filter((product) => category === 'all' || product.category === category)
       .filter((product) =>
         !term ||
-        `${product.name} ${product.description} ${categoryName(product.category)}`
+        `${product.name} ${product.description} ${categories.find((item) => item.id === product.category)?.name ?? product.category}`
           .toLocaleLowerCase('id-ID')
           .includes(term),
       )
@@ -94,7 +96,7 @@ export function ProductsPage() {
         if (sort === 'name') return a.name.localeCompare(b.name, 'id')
         return b.popularity - a.popularity
       })
-  }, [category, search, sort])
+  }, [categories, category, products, search, sort])
 
   const updateCategory = (value: string) => {
     const params = new URLSearchParams(searchParams)
@@ -107,13 +109,14 @@ export function ProductsPage() {
     <div className="page-shell">
       <PageIntro
         kicker="Katalog pilihan"
-        title="Produk untuk ruang dan rutinitas."
-        description="Jelajahi produk contoh dari kategori kriya, tekstil, kopi, dan pangan lokal. Hubungi kami untuk mengecek detail dan ketersediaan."
+        title={content.title}
+        description={content.description}
       />
       <section className="section-wrap catalog-section" aria-label="Daftar produk">
         <div className="catalog-tools">
           <span>{filtered.length} produk dalam katalog contoh</span>
           <ProductFilters
+            categories={categories}
             category={category}
             setCategory={updateCategory}
             search={search}
@@ -149,8 +152,12 @@ export function ProductsPage() {
 }
 
 export function ProductDetailPage() {
+  const { categories, products } = useCmsCollections()
   const { id } = useParams()
   const product = products.find((item) => item.id === id)
+  const category = product
+    ? categories.find((item) => item.id === product.category)?.name ?? product.category
+    : ''
   const { add } = useCart()
   const [quantity, setQuantity] = useState(1)
   if (!product) {
@@ -177,7 +184,7 @@ export function ProductDetailPage() {
           <Photo src={product.image} alt={product.name} />
         </div>
         <div className="detail-copy">
-          <span className="eyebrow">{categoryName(product.category)}</span>
+          <span className="eyebrow">{category}</span>
           <h1>{product.name}</h1>
           <p className="detail-description">{product.longDescription}</p>
           <div className="detail-price">
@@ -201,7 +208,7 @@ export function ProductDetailPage() {
             </div>
             <button className="button button-green" type="button" onClick={() => add(product, quantity)}>
               <ShoppingBag size={17} aria-hidden="true" />
-              Tambah ke keranjang
+              Tambah ke Pesanan
             </button>
           </div>
           <div className="detail-benefits">

@@ -8,6 +8,7 @@ import {
   Trash2,
 } from 'lucide-react'
 import { Link } from 'react-router-dom'
+import { useCmsPage } from '../cms/useCms'
 import {
   categoryName,
   formatCurrency,
@@ -41,6 +42,8 @@ function buildOrderMessage(
 }
 
 export function CartPage() {
+  const content = useCmsPage('cart')
+  const site = useCmsPage('site')
   const { items, subtotal, updateQuantity, remove } = useCart()
   const [name, setName] = useState('')
   const [city, setCity] = useState('')
@@ -53,7 +56,7 @@ export function CartPage() {
       return
     }
     window.open(
-      whatsappUrl(buildOrderMessage(items, subtotal, name, city)),
+      whatsappUrl(buildOrderMessage(items, subtotal, name, city), site.whatsapp),
       '_blank',
       'noopener,noreferrer',
     )
@@ -63,8 +66,8 @@ export function CartPage() {
     <div className="page-shell">
       <PageIntro
         kicker="Keranjang"
-        title="Periksa pilihan Anda."
-        description="Jumlah dan total di bawah ini berasal dari katalog contoh. Konfirmasi ketersediaan serta ongkir lewat WhatsApp sebelum pembayaran."
+        title={content.title}
+        description={content.description}
       />
       <section className="section-wrap cart-layout">
         {items.length ? (

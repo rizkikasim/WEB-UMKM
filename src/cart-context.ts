@@ -10,6 +10,9 @@ export type CartContextValue = {
   items: Array<{ product: Product; quantity: number }>
   notice: string | null
   setNotice: (message: string | null) => void
+  isDrawerOpen: boolean
+  openDrawer: () => void
+  closeDrawer: () => void
   add: (product: Product, quantity?: number) => void
   updateQuantity: (productId: string, quantity: number) => void
   remove: (productId: string) => void

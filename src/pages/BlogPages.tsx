@@ -1,38 +1,49 @@
 import { ChevronLeft } from 'lucide-react'
 import { Link, useParams } from 'react-router-dom'
-import { articles, type Article } from '../data'
+import { useCmsCollections, useCmsPage } from '../cms/useCms'
+import type { Article } from '../data'
 import { ArticleCard } from '../components/ArticleCard'
 import { PageIntro, Photo } from '../components/shared'
 
 export function BlogPage() {
+  const content = useCmsPage('blog')
+  const { articles } = useCmsCollections()
   return (
     <div className="page-shell">
       <PageIntro
         kicker="Cerita & panduan"
-        title="Catatan untuk hidup bersama benda."
-        description="Ide perawatan, inspirasi rumah, dan panduan memilih yang berguna dalam keseharian."
+        title={content.title}
+        description={content.description}
       />
-      <section className="section-wrap blog-page-list">
-        <div className="blog-featured">
-          <Link to={`/blog/${articles[0].id}`} className="blog-featured-image">
-            <Photo src={articles[0].image} alt={articles[0].title} />
-          </Link>
-          <div>
-            <span className="eyebrow">{articles[0].date}</span>
-            <h2><Link to={`/blog/${articles[0].id}`}>{articles[0].title}</Link></h2>
-            <p>{articles[0].excerpt}</p>
-            <Link className="text-link" to={`/blog/${articles[0].id}`}>Baca tulisan</Link>
+      {articles.length ? (
+        <section className="section-wrap blog-page-list">
+          <div className="blog-featured">
+            <Link to={`/blog/${articles[0].id}`} className="blog-featured-image">
+              <Photo src={articles[0].image} alt={articles[0].title} />
+            </Link>
+            <div>
+              <span className="eyebrow">{articles[0].date}</span>
+              <h2><Link to={`/blog/${articles[0].id}`}>{articles[0].title}</Link></h2>
+              <p>{articles[0].excerpt}</p>
+              <Link className="text-link" to={`/blog/${articles[0].id}`}>Baca tulisan</Link>
+            </div>
           </div>
+          <div className="article-grid">
+            {articles.slice(1).map((article) => <ArticleCard key={article.id} article={article} />)}
+          </div>
+        </section>
+      ) : (
+        <div className="section-wrap empty-state">
+          <h2>Belum ada tulisan.</h2>
+          <p>Artikel baru akan tampil di sini setelah diterbitkan.</p>
         </div>
-        <div className="article-grid">
-          {articles.slice(1).map((article) => <ArticleCard key={article.id} article={article} />)}
-        </div>
-      </section>
+      )}
     </div>
   )
 }
 
 export function BlogDetailPage() {
+  const { articles } = useCmsCollections()
   const { id } = useParams()
   const article = articles.find((item) => item.id === id)
   if (!article) {
