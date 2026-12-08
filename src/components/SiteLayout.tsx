@@ -15,6 +15,7 @@ import {
 } from 'react-router-dom'
 import { useCmsCollections, useCmsPage } from '../cms/useCms'
 import { useCart } from '../useCart'
+import { ChatWidget } from './ChatWidget'
 import { OrderDrawer } from './OrderDrawer'
 import { WhatsAppLink } from './shared'
 
@@ -200,6 +201,7 @@ export function SiteLayout() {
         <Outlet />
       </main>
       <Footer />
+      <ChatWidget />
       <OrderDrawer />
       <Toast />
       <ScrollToTop />
