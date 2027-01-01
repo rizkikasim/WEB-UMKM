@@ -1,7 +1,3 @@
-if (Test-Path .\JenkinsFile.txt) {
-    git mv JenkinsFile.txt Jenkinsfile
-} elseif (-not (Test-Path .\Jenkinsfile)) {
-    @'
 pipeline {
     agent any
 
@@ -33,7 +29,3 @@ pipeline {
         }
     }
 }
-'@ | Set-Content -NoNewline .\Jenkinsfile
-}
-
-// menambahkan jenkins ke root
