@@ -1,0 +1,39 @@
+if (Test-Path .\JenkinsFile.txt) {
+    git mv JenkinsFile.txt Jenkinsfile
+} elseif (-not (Test-Path .\Jenkinsfile)) {
+    @'
+pipeline {
+    agent any
+
+    environment {
+        APP_ENV = 'staging'
+    }
+
+    stages {
+        stage('Checkout Info') {
+            steps {
+                echo "Branch/Env: ${APP_ENV}"
+                sh 'git status && git log -1 --oneline'
+            }
+        }
+        stage('Build & Check') {
+            steps {
+                echo 'Menjalankan cek struktur project...'
+                sh 'ls -la'
+            }
+        }
+    }
+
+    post {
+        success {
+            echo 'Build dari Jenkinsfile berhasil!'
+        }
+        failure {
+            echo 'Ada yang gagal, cek Console Output.'
+        }
+    }
+}
+'@ | Set-Content -NoNewline .\Jenkinsfile
+}
+
+// menambahkan jenkins ke root
